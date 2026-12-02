@@ -2,6 +2,7 @@ package com.nexa.callui.ui.components
 
 import android.graphics.BitmapFactory
 import android.net.Uri
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -40,12 +41,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -56,20 +59,19 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nexa.callui.R
-import com.nexa.callui.ui.theme.CrimsonRose
-import com.nexa.callui.ui.theme.CrimsonRoseBorder
-import com.nexa.callui.ui.theme.CrimsonRoseGlass
-import com.nexa.callui.ui.theme.GlassBorderLight
-import com.nexa.callui.ui.theme.GlassBorderSubtle
-import com.nexa.callui.ui.theme.GlassFillBottom
-import com.nexa.callui.ui.theme.GlassFillTop
-import com.nexa.callui.ui.theme.IceCyan
-import com.nexa.callui.ui.theme.MintEmerald
-import com.nexa.callui.ui.theme.MintEmeraldBorder
-import com.nexa.callui.ui.theme.MintEmeraldGlass
-import com.nexa.callui.ui.theme.ObsidianSurface
-import com.nexa.callui.ui.theme.ObsidianVoid
-import com.nexa.callui.ui.theme.TextPrimary
+import com.nexa.callui.ui.theme.InkPrimary
+import com.nexa.callui.ui.theme.InkSecondary
+import com.nexa.callui.ui.theme.LightGlassBorderBottom
+import com.nexa.callui.ui.theme.LightGlassBorderTop
+import com.nexa.callui.ui.theme.LightGlassFillBottom
+import com.nexa.callui.ui.theme.LightGlassFillTop
+import com.nexa.callui.ui.theme.LightGlassShadow
+import com.nexa.callui.ui.theme.PearlMistBg
+import com.nexa.callui.ui.theme.RealmeBlue
+import com.nexa.callui.ui.theme.RealmeGreen
+import com.nexa.callui.ui.theme.RealmeGreenVibrant
+import com.nexa.callui.ui.theme.RealmeRed
+import com.nexa.callui.ui.theme.RealmeRedDeep
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -82,32 +84,39 @@ fun LiquidGlassBackground(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(ObsidianVoid)
+            .background(PearlMistBg)
             .drawBehind {
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(Color(0x2838BDF8), Color.Transparent),
-                        center = Offset(size.width * 0.18f, size.height * 0.12f),
+                        colors = listOf(Color(0x55BAE6FD), Color.Transparent),
+                        center = Offset(size.width * 0.16f, size.height * 0.14f),
                         radius = size.width * 0.85f
                     )
                 )
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(Color(0x2022C55E), Color.Transparent),
-                        center = Offset(size.width * 0.86f, size.height * 0.78f),
-                        radius = size.width * 0.75f
+                        colors = listOf(Color(0x45D1FAE5), Color.Transparent),
+                        center = Offset(size.width * 0.85f, size.height * 0.72f),
+                        radius = size.width * 0.80f
+                    )
+                )
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color(0x40E0E7FF), Color.Transparent),
+                        center = Offset(size.width * 0.50f, size.height * 0.42f),
+                        radius = size.width * 0.72f
                     )
                 )
             }
     ) {
         if (showBackdropArtwork) {
             Image(
-                painter = painterResource(id = R.drawable.img_glass_backdrop_1796197184585),
+                painter = painterResource(id = R.drawable.img_realme_light_glass_1796200242379),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxSize()
-                    .alpha(0.32f)
+                    .alpha(0.68f)
             )
         }
         content()
@@ -117,20 +126,25 @@ fun LiquidGlassBackground(
 @Composable
 fun LiquidGlassCard(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(26.dp),
-    tintTop: Color = GlassFillTop,
-    tintBottom: Color = GlassFillBottom,
-    elevatedDarkFill: Color = ObsidianSurface.copy(alpha = 0.74f),
+    shape: Shape = RoundedCornerShape(28.dp),
+    tintTop: Color = LightGlassFillTop,
+    tintBottom: Color = LightGlassFillBottom,
     borderBrush: Brush = Brush.linearGradient(
-        colors = listOf(GlassBorderLight, GlassBorderSubtle, Color(0x3838BDF8))
+        colors = listOf(LightGlassBorderTop, LightGlassBorderBottom, Color(0x99FFFFFF))
     ),
+    elevation: Dp = 10.dp,
     contentPadding: PaddingValues = PaddingValues(16.dp),
     content: @Composable BoxScope.() -> Unit
 ) {
     Box(
         modifier = modifier
+            .shadow(
+                elevation = elevation,
+                shape = shape,
+                ambientColor = LightGlassShadow,
+                spotColor = LightGlassShadow
+            )
             .clip(shape)
-            .background(elevatedDarkFill)
             .background(
                 Brush.verticalGradient(
                     colors = listOf(tintTop, tintBottom)
@@ -148,43 +162,50 @@ fun LiquidGlassActionCircle(
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    size: Dp = 64.dp,
-    containerColor: Color = Color(0x24FFFFFF),
-    borderColor: Color = GlassBorderLight,
-    iconTint: Color = TextPrimary,
+    size: Dp = 66.dp,
+    enabled: Boolean = true,
+    isActive: Boolean = false,
+    containerTop: Color = if (isActive) Color(0xE62563EB) else Color(0xD9FFFFFF),
+    containerBottom: Color = if (isActive) Color(0xCC1D6FE8) else Color(0xA6F1F5F9),
+    borderColor: Color = if (isActive) Color(0x9993C5FD) else Color(0xFFFFFFFF),
+    iconTint: Color = if (isActive) Color.White else InkPrimary,
     label: String? = null
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = modifier
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier.alpha(if (enabled) 1f else 0.45f)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(size)
+                .shadow(
+                    elevation = if (isActive) 10.dp else 6.dp,
+                    shape = CircleShape,
+                    ambientColor = if (isActive) RealmeBlue.copy(alpha = 0.25f) else LightGlassShadow,
+                    spotColor = if (isActive) RealmeBlue.copy(alpha = 0.25f) else LightGlassShadow
+                )
                 .clip(CircleShape)
                 .background(
                     Brush.verticalGradient(
-                        colors = listOf(
-                            containerColor.copy(alpha = (containerColor.alpha + 0.14f).coerceAtMost(0.95f)),
-                            containerColor
-                        )
+                        colors = listOf(containerTop, containerBottom)
                     )
                 )
                 .border(
                     BorderStroke(
-                        1.2.dp,
+                        1.dp,
                         Brush.linearGradient(
-                            listOf(borderColor, borderColor.copy(alpha = 0.25f))
+                            listOf(borderColor, LightGlassBorderBottom)
                         )
                     ),
                     CircleShape
                 )
                 .clickable(
+                    enabled = enabled,
                     interactionSource = interactionSource,
-                    indication = ripple(bounded = true, color = Color.White),
+                    indication = ripple(bounded = true, color = if (isActive) Color.White else RealmeBlue),
                     role = Role.Button,
                     onClick = onClick
                 )
@@ -193,14 +214,15 @@ fun LiquidGlassActionCircle(
                 imageVector = icon,
                 contentDescription = contentDescription,
                 tint = iconTint,
-                modifier = Modifier.size(size * 0.42f)
+                modifier = Modifier.size(size * 0.40f)
             )
         }
         if (label != null) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (isActive) RealmeBlue else InkSecondary,
+                fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Medium,
                 maxLines = 1
             )
         }
@@ -213,18 +235,40 @@ fun AcceptGlassButton(
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    size: Dp = 64.dp,
+    size: Dp = 72.dp,
+    pulse: Boolean = false,
     label: String? = null
 ) {
+    val scale = if (pulse) {
+        val transition = rememberInfiniteTransition(label = "accept_pulse")
+        val anim by transition.animateFloat(
+            initialValue = 1.0f,
+            targetValue = 1.06f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(850),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "accept_scale"
+        )
+        anim
+    } else {
+        1.0f
+    }
+
     LiquidGlassActionCircle(
         icon = icon,
         contentDescription = contentDescription,
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        },
         size = size,
-        containerColor = MintEmeraldGlass,
-        borderColor = MintEmeraldBorder,
-        iconTint = Color(0xFFDCFCE7),
+        isActive = true,
+        containerTop = RealmeGreenVibrant,
+        containerBottom = RealmeGreen,
+        borderColor = Color(0xCCBBF7D0),
+        iconTint = Color.White,
         label = label
     )
 }
@@ -235,7 +279,7 @@ fun RejectGlassButton(
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    size: Dp = 64.dp,
+    size: Dp = 72.dp,
     label: String? = null
 ) {
     LiquidGlassActionCircle(
@@ -244,9 +288,11 @@ fun RejectGlassButton(
         onClick = onClick,
         modifier = modifier,
         size = size,
-        containerColor = CrimsonRoseGlass,
-        borderColor = CrimsonRoseBorder,
-        iconTint = Color(0xFFFEE2E2),
+        isActive = true,
+        containerTop = RealmeRed,
+        containerBottom = RealmeRedDeep,
+        borderColor = Color(0xCCFECACA),
+        iconTint = Color.White,
         label = label
     )
 }
@@ -256,7 +302,7 @@ fun CallerGlassAvatar(
     displayName: String,
     photoUri: String?,
     modifier: Modifier = Modifier,
-    size: Dp = 76.dp,
+    size: Dp = 96.dp,
     isRinging: Boolean = false
 ) {
     val context = LocalContext.current
@@ -285,60 +331,94 @@ fun CallerGlassAvatar(
         }
     }
 
-    val pulseAlpha = if (isRinging) {
-        val transition = rememberInfiniteTransition(label = "avatar_pulse")
-        val anim by transition.animateFloat(
-            initialValue = 0.2f,
-            targetValue = 0.75f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(900),
-                repeatMode = RepeatMode.Reverse
-            ),
-            label = "pulse_alpha"
-        )
-        anim
-    } else {
-        0.35f
-    }
-
     Box(
         contentAlignment = Alignment.Center,
-        modifier = modifier
-            .size(size)
-            .clip(CircleShape)
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(Color(0x3838BDF8), Color(0x2822C55E))
-                )
-            )
-            .border(
-                width = 1.5.dp,
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        IceCyan.copy(alpha = pulseAlpha + 0.2f),
-                        MintEmerald.copy(alpha = pulseAlpha)
-                    )
-                ),
-                shape = CircleShape
-            )
+        modifier = modifier.size(if (isRinging) size + 36.dp else size)
     ) {
-        val loaded = bitmap
-        if (loaded != null) {
-            Image(
-                bitmap = loaded,
-                contentDescription = displayName,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(CircleShape)
+        if (isRinging) {
+            val transition = rememberInfiniteTransition(label = "avatar_rings")
+            val wave1 by transition.animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(1800, easing = LinearEasing),
+                    repeatMode = RepeatMode.Restart
+                ),
+                label = "wave_1"
             )
-        } else {
-            Text(
-                text = initials,
-                color = TextPrimary,
-                fontSize = (size.value * 0.34f).sp,
-                fontWeight = FontWeight.SemiBold
+            val wave2 by transition.animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(1800, delayMillis = 900, easing = LinearEasing),
+                    repeatMode = RepeatMode.Restart
+                ),
+                label = "wave_2"
             )
+            listOf(wave1, wave2).forEach { progress ->
+                val ringScale = 1.0f + (progress * 0.34f)
+                val ringAlpha = (1f - progress) * 0.42f
+                Box(
+                    modifier = Modifier
+                        .size(size)
+                        .graphicsLayer {
+                            scaleX = ringScale
+                            scaleY = ringScale
+                            alpha = ringAlpha
+                        }
+                        .clip(CircleShape)
+                        .border(
+                            width = 2.dp,
+                            color = RealmeBlue.copy(alpha = 0.55f),
+                            shape = CircleShape
+                        )
+                        .background(Color(0x33FFFFFF))
+                )
+            }
+        }
+
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(size)
+                .shadow(
+                    elevation = 14.dp,
+                    shape = CircleShape,
+                    ambientColor = LightGlassShadow,
+                    spotColor = LightGlassShadow
+                )
+                .clip(CircleShape)
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(Color(0xFFE0F2FE), Color(0xFFE0E7FF), Color(0xFFD1FAE5))
+                    )
+                )
+                .border(
+                    width = 3.dp,
+                    brush = Brush.linearGradient(
+                        colors = listOf(Color.White, Color(0xCCFFFFFF), Color(0x99CBD5E1))
+                    ),
+                    shape = CircleShape
+                )
+        ) {
+            val loaded = bitmap
+            if (loaded != null) {
+                Image(
+                    bitmap = loaded,
+                    contentDescription = displayName,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(CircleShape)
+                )
+            } else {
+                Text(
+                    text = initials,
+                    color = InkPrimary,
+                    fontSize = (size.value * 0.34f).sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
         }
     }
 }
@@ -350,15 +430,16 @@ fun GlassStatusBadge(
     modifier: Modifier = Modifier
 ) {
     Surface(
-        color = Color(0x22FFFFFF),
+        color = Color(0xCCFFFFFF),
         shape = RoundedCornerShape(50),
-        border = BorderStroke(1.dp, GlassBorderSubtle),
+        border = BorderStroke(1.dp, Color(0xFFFFFFFF)),
+        shadowElevation = 3.dp,
         modifier = modifier
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
         ) {
             Box(
                 modifier = Modifier
@@ -369,7 +450,7 @@ fun GlassStatusBadge(
             Text(
                 text = text,
                 style = MaterialTheme.typography.labelSmall,
-                color = TextPrimary
+                color = InkPrimary
             )
         }
     }

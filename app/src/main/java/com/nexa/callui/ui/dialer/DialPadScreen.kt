@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,7 +26,6 @@ import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -51,16 +50,17 @@ import com.nexa.callui.data.DeviceContact
 import com.nexa.callui.ui.components.AcceptGlassButton
 import com.nexa.callui.ui.components.GlassStatusBadge
 import com.nexa.callui.ui.components.LiquidGlassCard
-import com.nexa.callui.ui.theme.AmberGold
-import com.nexa.callui.ui.theme.GlassBorderLight
-import com.nexa.callui.ui.theme.GlassBorderSubtle
-import com.nexa.callui.ui.theme.IceCyan
+import com.nexa.callui.ui.theme.InkMuted
+import com.nexa.callui.ui.theme.InkPrimary
+import com.nexa.callui.ui.theme.InkSecondary
 import com.nexa.callui.ui.theme.JetBrainsMonoFamily
-import com.nexa.callui.ui.theme.MintEmerald
-import com.nexa.callui.ui.theme.ObsidianSurface
-import com.nexa.callui.ui.theme.TextMuted
-import com.nexa.callui.ui.theme.TextPrimary
-import com.nexa.callui.ui.theme.TextSecondary
+import com.nexa.callui.ui.theme.LightGlassBorderBottom
+import com.nexa.callui.ui.theme.LightGlassDockBottom
+import com.nexa.callui.ui.theme.LightGlassDockTop
+import com.nexa.callui.ui.theme.LightGlassShadow
+import com.nexa.callui.ui.theme.RealmeAmber
+import com.nexa.callui.ui.theme.RealmeBlue
+import com.nexa.callui.ui.theme.RealmeGreen
 
 private data class DialKeySpec(val digit: String, val letters: String)
 
@@ -105,16 +105,18 @@ fun DialPadScreen(
             Text(
                 text = "NEXA",
                 style = MaterialTheme.typography.titleLarge,
-                color = TextPrimary,
-                letterSpacing = 1.5.sp
+                fontWeight = FontWeight.Bold,
+                color = InkPrimary,
+                letterSpacing = 1.2.sp
             )
 
             Surface(
-                color = Color(0x22FFFFFF),
+                color = Color(0xCCFFFFFF),
                 shape = RoundedCornerShape(50),
+                shadowElevation = 3.dp,
                 border = BorderStroke(
                     1.dp,
-                    if (isDefaultDialer) MintEmerald.copy(alpha = 0.55f) else AmberGold.copy(alpha = 0.65f)
+                    if (isDefaultDialer) RealmeGreen.copy(alpha = 0.45f) else RealmeAmber.copy(alpha = 0.55f)
                 ),
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
@@ -129,13 +131,13 @@ fun DialPadScreen(
                     Icon(
                         imageVector = Icons.Outlined.Shield,
                         contentDescription = null,
-                        tint = if (isDefaultDialer) MintEmerald else AmberGold,
+                        tint = if (isDefaultDialer) RealmeGreen else RealmeAmber,
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
                         text = if (isDefaultDialer) "Default Dialer" else "Set Default Dialer",
                         style = MaterialTheme.typography.labelSmall,
-                        color = TextPrimary
+                        color = InkPrimary
                     )
                 }
             }
@@ -154,7 +156,7 @@ fun DialPadScreen(
                 matchingContact?.let { contact ->
                     GlassStatusBadge(
                         text = contact.name,
-                        dotColor = IceCyan,
+                        dotColor = RealmeBlue,
                         modifier = Modifier
                             .padding(bottom = 10.dp)
                             .clickable { onCallClick() }
@@ -172,7 +174,7 @@ fun DialPadScreen(
                     fontFamily = JetBrainsMonoFamily,
                     fontSize = if (dialedNumber.length > 12) 26.sp else 34.sp,
                     fontWeight = FontWeight.Medium,
-                    color = if (dialedNumber.isEmpty()) TextMuted else TextPrimary,
+                    color = if (dialedNumber.isEmpty()) InkMuted else InkPrimary,
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -183,10 +185,12 @@ fun DialPadScreen(
             }
         }
 
-        // Liquid Glass Keypad Dock
+        // realme UI 7 Light Glass Keypad Dock
         LiquidGlassCard(
-            shape = RoundedCornerShape(32.dp),
-            elevatedDarkFill = ObsidianSurface.copy(alpha = 0.72f),
+            shape = RoundedCornerShape(34.dp),
+            tintTop = LightGlassDockTop,
+            tintBottom = LightGlassDockBottom,
+            elevation = 12.dp,
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 18.dp),
             modifier = Modifier
                 .widthIn(max = 460.dp)
@@ -207,13 +211,23 @@ fun DialPadScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(62.dp)
-                                    .clip(RoundedCornerShape(20.dp))
+                                    .shadow(
+                                        elevation = 3.dp,
+                                        shape = RoundedCornerShape(22.dp),
+                                        ambientColor = LightGlassShadow,
+                                        spotColor = LightGlassShadow
+                                    )
+                                    .clip(RoundedCornerShape(22.dp))
                                     .background(
                                         Brush.verticalGradient(
-                                            listOf(Color(0x24FFFFFF), Color(0x0EFFFFFF))
+                                            listOf(Color(0xEBFFFFFF), Color(0xC4F1F5F9))
                                         )
                                     )
-                                    .border(1.dp, GlassBorderSubtle, RoundedCornerShape(20.dp))
+                                    .border(
+                                        1.dp,
+                                        Brush.linearGradient(listOf(Color.White, LightGlassBorderBottom)),
+                                        RoundedCornerShape(22.dp)
+                                    )
                                     .combinedClickable(
                                         onClick = {
                                             if (hapticsEnabled) {
@@ -238,14 +252,14 @@ fun DialPadScreen(
                                         fontFamily = JetBrainsMonoFamily,
                                         fontSize = 24.sp,
                                         fontWeight = FontWeight.Medium,
-                                        color = TextPrimary
+                                        color = InkPrimary
                                     )
                                     if (key.letters.isNotEmpty()) {
                                         Text(
                                             text = key.letters,
                                             fontSize = 10.sp,
                                             letterSpacing = 1.4.sp,
-                                            color = TextSecondary
+                                            color = InkSecondary
                                         )
                                     }
                                 }
@@ -286,7 +300,7 @@ fun DialPadScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Backspace,
                             contentDescription = "Backspace",
-                            tint = if (dialedNumber.isNotEmpty()) TextPrimary else TextMuted,
+                            tint = if (dialedNumber.isNotEmpty()) InkPrimary else InkMuted,
                             modifier = Modifier.size(24.dp)
                         )
                     }

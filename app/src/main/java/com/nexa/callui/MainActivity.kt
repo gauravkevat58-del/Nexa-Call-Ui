@@ -3,12 +3,14 @@ package com.nexa.callui
 import android.Manifest
 import android.app.role.RoleManager
 import android.content.Intent
+import android.graphics.Color as AndroidColor
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.telecom.TelecomManager
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -70,6 +72,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -83,18 +86,19 @@ import com.nexa.callui.telecom.NexaCallState
 import com.nexa.callui.ui.call.InCallActivity
 import com.nexa.callui.ui.components.LiquidGlassBackground
 import com.nexa.callui.ui.components.LiquidGlassCard
+import com.nexa.callui.ui.dialer.ContactsScreen
 import com.nexa.callui.ui.dialer.DialPadScreen
 import com.nexa.callui.ui.dialer.DialerViewModel
 import com.nexa.callui.ui.dialer.GamingSetupScreen
 import com.nexa.callui.ui.dialer.RecentsScreen
-import com.nexa.callui.ui.dialer.ContactsScreen
-import com.nexa.callui.ui.theme.GlassBorderSubtle
-import com.nexa.callui.ui.theme.IceCyan
-import com.nexa.callui.ui.theme.MintEmerald
-import com.nexa.callui.ui.theme.ObsidianSurface
-import com.nexa.callui.ui.theme.TextPrimary
-import com.nexa.callui.ui.theme.TextSecondary
+import com.nexa.callui.ui.theme.InkPrimary
+import com.nexa.callui.ui.theme.InkSecondary
+import com.nexa.callui.ui.theme.LightGlassBorderBottom
 import com.nexa.callui.ui.theme.NexaCallUiTheme
+import com.nexa.callui.ui.theme.RealmeBlue
+import com.nexa.callui.ui.theme.RealmeBlueSoft
+import com.nexa.callui.ui.theme.RealmeGreen
+import com.nexa.callui.ui.theme.RealmeGreenGlass
 
 private enum class DialerTab(
     val route: String,
@@ -114,7 +118,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+        )
         handleDialIntent(intent)
 
         setContent {
@@ -360,11 +367,11 @@ private fun ReturnToActiveCallBanner(
     onReturnClick: () -> Unit
 ) {
     LiquidGlassCard(
-        shape = RoundedCornerShape(22.dp),
-        tintTop = Color(0x3622C55E),
-        tintBottom = Color(0x1822C55E),
-        borderBrush = androidx.compose.ui.graphics.Brush.linearGradient(
-            listOf(MintEmerald.copy(alpha = 0.8f), IceCyan.copy(alpha = 0.5f))
+        shape = RoundedCornerShape(24.dp),
+        tintTop = Color(0xECFFFFFF),
+        tintBottom = Color(0xD6ECFDF5),
+        borderBrush = Brush.linearGradient(
+            listOf(RealmeGreen.copy(alpha = 0.6f), RealmeBlue.copy(alpha = 0.35f))
         ),
         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
         modifier = Modifier
@@ -384,12 +391,12 @@ private fun ReturnToActiveCallBanner(
                     modifier = Modifier
                         .size(34.dp)
                         .clip(CircleShape)
-                        .background(MintEmerald.copy(alpha = 0.28f))
+                        .background(RealmeGreenGlass)
                 ) {
                     Icon(
                         imageVector = Icons.Filled.PhoneInTalk,
                         contentDescription = null,
-                        tint = MintEmerald,
+                        tint = RealmeGreen,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -398,7 +405,7 @@ private fun ReturnToActiveCallBanner(
                     Text(
                         text = call.displayName,
                         style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimary
+                        color = InkPrimary
                     )
                     Text(
                         text = if (call.state == NexaCallState.RINGING) {
@@ -407,14 +414,14 @@ private fun ReturnToActiveCallBanner(
                             "Ongoing call • Tap to Return to Call"
                         },
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary
+                        color = InkSecondary
                     )
                 }
             }
             Text(
                 text = stringResource(R.string.action_return_to_call),
                 style = MaterialTheme.typography.labelLarge,
-                color = MintEmerald
+                color = RealmeGreen
             )
         }
     }
@@ -426,8 +433,9 @@ private fun NexaBottomNavBar(
     onSelectTab: (DialerTab) -> Unit
 ) {
     Surface(
-        color = ObsidianSurface.copy(alpha = 0.86f),
-        border = BorderStroke(1.dp, GlassBorderSubtle),
+        color = Color(0xEBFFFFFF),
+        border = BorderStroke(1.dp, LightGlassBorderBottom),
+        shadowElevation = 8.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         NavigationBar(
@@ -452,11 +460,11 @@ private fun NexaBottomNavBar(
                         )
                     },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = IceCyan,
-                        selectedTextColor = TextPrimary,
-                        indicatorColor = Color(0x2838BDF8),
-                        unselectedIconColor = TextSecondary,
-                        unselectedTextColor = TextSecondary
+                        selectedIconColor = RealmeBlue,
+                        selectedTextColor = RealmeBlue,
+                        indicatorColor = RealmeBlueSoft,
+                        unselectedIconColor = InkSecondary,
+                        unselectedTextColor = InkSecondary
                     ),
                     modifier = Modifier.testTag("nav_tab_${tab.route}")
                 )
@@ -471,8 +479,9 @@ private fun NexaNavRail(
     onSelectTab: (DialerTab) -> Unit
 ) {
     Surface(
-        color = ObsidianSurface.copy(alpha = 0.86f),
-        border = BorderStroke(1.dp, GlassBorderSubtle),
+        color = Color(0xEBFFFFFF),
+        border = BorderStroke(1.dp, LightGlassBorderBottom),
+        shadowElevation = 8.dp,
         modifier = Modifier.fillMaxHeight()
     ) {
         NavigationRail(
@@ -492,11 +501,11 @@ private fun NexaNavRail(
                     },
                     label = { Text(stringResource(tab.labelRes)) },
                     colors = NavigationRailItemDefaults.colors(
-                        selectedIconColor = IceCyan,
-                        selectedTextColor = TextPrimary,
-                        indicatorColor = Color(0x2838BDF8),
-                        unselectedIconColor = TextSecondary,
-                        unselectedTextColor = TextSecondary
+                        selectedIconColor = RealmeBlue,
+                        selectedTextColor = RealmeBlue,
+                        indicatorColor = RealmeBlueSoft,
+                        unselectedIconColor = InkSecondary,
+                        unselectedTextColor = InkSecondary
                     ),
                     modifier = Modifier.testTag("nav_rail_${tab.route}")
                 )

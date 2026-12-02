@@ -2,11 +2,15 @@ package com.nexa.callui.ui.call
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,10 +29,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -57,6 +59,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -80,19 +83,19 @@ import com.nexa.callui.ui.components.LiquidGlassActionCircle
 import com.nexa.callui.ui.components.LiquidGlassBackground
 import com.nexa.callui.ui.components.LiquidGlassCard
 import com.nexa.callui.ui.components.RejectGlassButton
-import com.nexa.callui.ui.theme.GlassBorderLight
-import com.nexa.callui.ui.theme.GlassBorderSubtle
-import com.nexa.callui.ui.theme.IceCyan
+import com.nexa.callui.ui.theme.InkPrimary
+import com.nexa.callui.ui.theme.InkSecondary
 import com.nexa.callui.ui.theme.JetBrainsMonoFamily
-import com.nexa.callui.ui.theme.MintEmerald
+import com.nexa.callui.ui.theme.LightGlassBorderBottom
+import com.nexa.callui.ui.theme.LightGlassDockBottom
+import com.nexa.callui.ui.theme.LightGlassDockTop
 import com.nexa.callui.ui.theme.NexaCallUiTheme
-import com.nexa.callui.ui.theme.ObsidianSurface
-import com.nexa.callui.ui.theme.TextPrimary
-import com.nexa.callui.ui.theme.TextSecondary
+import com.nexa.callui.ui.theme.RealmeBlue
+import com.nexa.callui.ui.theme.RealmeGreen
 import kotlinx.coroutines.delay
 
 /**
- * Full Liquid Glass Call Interface opened on demand via "Return to Call",
+ * Full realme UI 7 Light Glass Call Interface opened on demand via "Return to Call",
  * outgoing calls, or lock-screen incoming calls.
  * Never auto-launched when answering a call over an active game.
  */
@@ -100,7 +103,10 @@ class InCallActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+        )
         val initialShowDialpad = intent.getBooleanExtra(EXTRA_SHOW_DIALPAD, false)
 
         setContent {
@@ -181,9 +187,9 @@ private fun InCallScreen(
         NexaCallState.CONNECTING -> stringResource(R.string.status_connecting)
         NexaCallState.ACTIVE -> {
             if (snapshot.connectTimeMillis > 0L) {
-                formatCallDuration(nowMillis - snapshot.connectTimeMillis)
+                "Connected • ${formatCallDuration(nowMillis - snapshot.connectTimeMillis)}"
             } else {
-                stringResource(R.string.status_active)
+                "Connected"
             }
         }
         NexaCallState.HOLDING -> stringResource(R.string.status_on_hold)
@@ -192,10 +198,14 @@ private fun InCallScreen(
     }
 
     val badgeColor = when (snapshot.state) {
-        NexaCallState.ACTIVE -> MintEmerald
-        NexaCallState.RINGING, NexaCallState.DIALING -> IceCyan
-        else -> TextSecondary
+        NexaCallState.ACTIVE -> RealmeGreen
+        NexaCallState.RINGING, NexaCallState.DIALING, NexaCallState.CONNECTING -> RealmeBlue
+        else -> InkSecondary
     }
+
+    val isRingingOrDialing = snapshot.state == NexaCallState.RINGING ||
+        snapshot.state == NexaCallState.DIALING ||
+        snapshot.state == NexaCallState.CONNECTING
 
     LiquidGlassBackground(showBackdropArtwork = true) {
         BoxWithConstraints(
@@ -203,7 +213,7 @@ private fun InCallScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(horizontal = 20.dp, vertical = 16.dp)
+                .padding(horizontal = 20.dp, vertical = 14.dp)
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -212,16 +222,17 @@ private fun InCallScreen(
                     .widthIn(max = 520.dp)
                     .fillMaxSize()
             ) {
-                // Top bar: Minimize back to game + Brand badge
+                // Top bar: Minimize back to game + HD Voice / Status badge
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Surface(
-                        color = Color(0x22FFFFFF),
+                        color = Color(0xCCFFFFFF),
                         shape = RoundedCornerShape(50),
-                        border = BorderStroke(1.dp, GlassBorderSubtle),
+                        border = BorderStroke(1.dp, Color.White),
+                        shadowElevation = 4.dp,
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
                             .clickable(onClick = onMinimizeToGame)
@@ -235,13 +246,13 @@ private fun InCallScreen(
                             Icon(
                                 imageVector = Icons.Filled.KeyboardArrowDown,
                                 contentDescription = stringResource(R.string.action_back_to_game),
-                                tint = TextPrimary,
+                                tint = InkPrimary,
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
                                 text = stringResource(R.string.action_back_to_game),
                                 style = MaterialTheme.typography.labelLarge,
-                                color = TextPrimary
+                                color = InkPrimary
                             )
                         }
                     }
@@ -252,23 +263,23 @@ private fun InCallScreen(
                     )
                 }
 
-                // Caller Identity Card
+                // Airy Hero Caller Presentation
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.padding(top = 12.dp)
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.padding(top = 8.dp)
                 ) {
                     CallerGlassAvatar(
                         displayName = snapshot.displayName,
                         photoUri = snapshot.photoUri,
-                        size = 104.dp,
-                        isRinging = snapshot.state == NexaCallState.RINGING ||
-                            snapshot.state == NexaCallState.DIALING
+                        size = if (snapshot.state == NexaCallState.RINGING) 128.dp else 120.dp,
+                        isRinging = isRingingOrDialing
                     )
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = snapshot.displayName,
                         style = MaterialTheme.typography.displaySmall,
-                        color = TextPrimary,
+                        color = InkPrimary,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
@@ -278,18 +289,25 @@ private fun InCallScreen(
                         style = MaterialTheme.typography.bodyLarge.copy(
                             fontFamily = JetBrainsMonoFamily
                         ),
-                        color = TextSecondary
+                        color = InkSecondary
                     )
                     GlassStatusBadge(
                         text = statusText,
-                        dotColor = badgeColor
+                        dotColor = badgeColor,
+                        modifier = Modifier.padding(top = 2.dp)
                     )
                 }
 
-                // Inline DTMF Keypad when toggled
-                AnimatedVisibility(visible = showKeypad && snapshot.state != NexaCallState.RINGING) {
+                // Inline Light Glass DTMF Keypad
+                AnimatedVisibility(
+                    visible = showKeypad && snapshot.state != NexaCallState.RINGING,
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
                     LiquidGlassCard(
-                        shape = RoundedCornerShape(26.dp),
+                        shape = RoundedCornerShape(28.dp),
+                        tintTop = LightGlassDockTop,
+                        tintBottom = LightGlassDockBottom,
                         contentPadding = PaddingValues(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -303,7 +321,7 @@ private fun InCallScreen(
                                     style = MaterialTheme.typography.titleLarge.copy(
                                         fontFamily = JetBrainsMonoFamily
                                     ),
-                                    color = IceCyan,
+                                    color = RealmeBlue,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -316,7 +334,7 @@ private fun InCallScreen(
                             )
                             rows.forEach { row ->
                                 Row(
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     row.forEach { digit ->
@@ -326,10 +344,14 @@ private fun InCallScreen(
                                                 .weight(1f)
                                                 .height(48.dp)
                                                 .clip(RoundedCornerShape(16.dp))
-                                                .background(Color(0x1CFFFFFF))
+                                                .background(
+                                                    Brush.verticalGradient(
+                                                        listOf(Color(0xE6FFFFFF), Color(0xB8F1F5F9))
+                                                    )
+                                                )
                                                 .border(
                                                     1.dp,
-                                                    GlassBorderSubtle,
+                                                    LightGlassBorderBottom,
                                                     RoundedCornerShape(16.dp)
                                                 )
                                                 .clickable {
@@ -342,7 +364,7 @@ private fun InCallScreen(
                                                 fontFamily = JetBrainsMonoFamily,
                                                 fontSize = 20.sp,
                                                 fontWeight = FontWeight.Medium,
-                                                color = TextPrimary
+                                                color = InkPrimary
                                             )
                                         }
                                     }
@@ -352,11 +374,13 @@ private fun InCallScreen(
                     }
                 }
 
-                // Controls Dock
+                // realme UI 7 Translucent Light Glass Control Panel
                 LiquidGlassCard(
-                    shape = RoundedCornerShape(32.dp),
-                    elevatedDarkFill = ObsidianSurface.copy(alpha = 0.78f),
-                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 22.dp),
+                    shape = RoundedCornerShape(34.dp),
+                    tintTop = LightGlassDockTop,
+                    tintBottom = LightGlassDockBottom,
+                    elevation = 14.dp,
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 22.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     if (snapshot.state == NexaCallState.RINGING) {
@@ -369,7 +393,7 @@ private fun InCallScreen(
                                 icon = Icons.Filled.CallEnd,
                                 contentDescription = stringResource(R.string.action_decline),
                                 onClick = { CallController.rejectCall(snapshot.callId) },
-                                size = 72.dp,
+                                size = 76.dp,
                                 label = stringResource(R.string.action_decline),
                                 modifier = Modifier.testTag("incall_reject_button")
                             )
@@ -377,7 +401,8 @@ private fun InCallScreen(
                                 icon = Icons.Filled.Call,
                                 contentDescription = stringResource(R.string.action_answer),
                                 onClick = { CallController.answerCall(snapshot.callId) },
-                                size = 72.dp,
+                                size = 76.dp,
+                                pulse = true,
                                 label = stringResource(R.string.action_answer),
                                 modifier = Modifier.testTag("incall_accept_button")
                             )
@@ -385,7 +410,7 @@ private fun InCallScreen(
                     } else {
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(20.dp),
+                            verticalArrangement = Arrangement.spacedBy(22.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -396,13 +421,7 @@ private fun InCallScreen(
                                     icon = if (snapshot.isMuted) Icons.Filled.MicOff else Icons.Filled.Mic,
                                     contentDescription = stringResource(R.string.action_mute),
                                     onClick = { CallController.toggleMute() },
-                                    containerColor = if (snapshot.isMuted) {
-                                        IceCyan.copy(alpha = 0.30f)
-                                    } else {
-                                        Color(0x22FFFFFF)
-                                    },
-                                    borderColor = if (snapshot.isMuted) IceCyan else GlassBorderLight,
-                                    iconTint = if (snapshot.isMuted) IceCyan else TextPrimary,
+                                    isActive = snapshot.isMuted,
                                     label = if (snapshot.isMuted) {
                                         stringResource(R.string.action_unmute)
                                     } else {
@@ -415,13 +434,7 @@ private fun InCallScreen(
                                     icon = Icons.Filled.Dialpad,
                                     contentDescription = stringResource(R.string.action_keypad),
                                     onClick = { showKeypad = !showKeypad },
-                                    containerColor = if (showKeypad) {
-                                        IceCyan.copy(alpha = 0.30f)
-                                    } else {
-                                        Color(0x22FFFFFF)
-                                    },
-                                    borderColor = if (showKeypad) IceCyan else GlassBorderLight,
-                                    iconTint = if (showKeypad) IceCyan else TextPrimary,
+                                    isActive = showKeypad,
                                     label = stringResource(R.string.action_keypad),
                                     modifier = Modifier.testTag("incall_keypad_button")
                                 )
@@ -443,48 +456,37 @@ private fun InCallScreen(
                                     icon = audioIcon,
                                     contentDescription = stringResource(R.string.action_speaker),
                                     onClick = { CallController.toggleSpeaker() },
-                                    containerColor = if (isSpeaker) {
-                                        IceCyan.copy(alpha = 0.30f)
-                                    } else {
-                                        Color(0x22FFFFFF)
-                                    },
-                                    borderColor = if (isSpeaker) IceCyan else GlassBorderLight,
-                                    iconTint = if (isSpeaker) IceCyan else TextPrimary,
+                                    isActive = isSpeaker,
                                     label = audioLabel,
                                     modifier = Modifier.testTag("incall_speaker_button")
                                 )
 
-                                if (snapshot.canHold) {
-                                    val isHold = snapshot.state == NexaCallState.HOLDING
-                                    LiquidGlassActionCircle(
-                                        icon = if (isHold) Icons.Filled.PlayArrow else Icons.Filled.Pause,
-                                        contentDescription = if (isHold) {
-                                            stringResource(R.string.action_resume)
-                                        } else {
-                                            stringResource(R.string.action_hold)
-                                        },
-                                        onClick = { CallController.toggleHold(snapshot.callId) },
-                                        containerColor = if (isHold) {
-                                            IceCyan.copy(alpha = 0.30f)
-                                        } else {
-                                            Color(0x22FFFFFF)
-                                        },
-                                        borderColor = if (isHold) IceCyan else GlassBorderLight,
-                                        iconTint = if (isHold) IceCyan else TextPrimary,
-                                        label = if (isHold) {
-                                            stringResource(R.string.action_resume)
-                                        } else {
-                                            stringResource(R.string.action_hold)
-                                        }
-                                    )
-                                }
+                                val isHold = snapshot.state == NexaCallState.HOLDING
+                                val holdEnabled = snapshot.canHold || isHold
+                                LiquidGlassActionCircle(
+                                    icon = if (isHold) Icons.Filled.PlayArrow else Icons.Filled.Pause,
+                                    contentDescription = if (isHold) {
+                                        stringResource(R.string.action_resume)
+                                    } else {
+                                        stringResource(R.string.action_hold)
+                                    },
+                                    onClick = { CallController.toggleHold(snapshot.callId) },
+                                    enabled = holdEnabled,
+                                    isActive = isHold,
+                                    label = if (isHold) {
+                                        stringResource(R.string.action_resume)
+                                    } else {
+                                        stringResource(R.string.action_hold)
+                                    },
+                                    modifier = Modifier.testTag("incall_hold_button")
+                                )
                             }
 
                             RejectGlassButton(
                                 icon = Icons.Filled.CallEnd,
                                 contentDescription = stringResource(R.string.action_end_call),
                                 onClick = { CallController.endCall(snapshot.callId) },
-                                size = 70.dp,
+                                size = 74.dp,
                                 modifier = Modifier.testTag("incall_end_button")
                             )
                         }

@@ -9,13 +9,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
@@ -52,14 +49,15 @@ import com.nexa.callui.R
 import com.nexa.callui.data.NexaSettings
 import com.nexa.callui.ui.components.GlassStatusBadge
 import com.nexa.callui.ui.components.LiquidGlassCard
-import com.nexa.callui.ui.theme.AmberGold
-import com.nexa.callui.ui.theme.GlassBorderSubtle
-import com.nexa.callui.ui.theme.IceCyan
-import com.nexa.callui.ui.theme.MintEmerald
-import com.nexa.callui.ui.theme.MintEmeraldGlass
-import com.nexa.callui.ui.theme.TextMuted
-import com.nexa.callui.ui.theme.TextPrimary
-import com.nexa.callui.ui.theme.TextSecondary
+import com.nexa.callui.ui.theme.InkMuted
+import com.nexa.callui.ui.theme.InkPrimary
+import com.nexa.callui.ui.theme.InkSecondary
+import com.nexa.callui.ui.theme.LightGlassBorderBottom
+import com.nexa.callui.ui.theme.LightGlassSubtleDivider
+import com.nexa.callui.ui.theme.RealmeAmber
+import com.nexa.callui.ui.theme.RealmeBlue
+import com.nexa.callui.ui.theme.RealmeBlueSoft
+import com.nexa.callui.ui.theme.RealmeGreen
 
 @Composable
 fun GamingSetupScreen(
@@ -95,12 +93,12 @@ fun GamingSetupScreen(
                     Text(
                         text = "Gaming & Dialer Setup",
                         style = MaterialTheme.typography.headlineMedium,
-                        color = TextPrimary
+                        color = InkPrimary
                     )
                     Text(
                         text = status.deviceSummary,
                         style = MaterialTheme.typography.labelSmall,
-                        color = TextSecondary,
+                        color = InkSecondary,
                         modifier = Modifier.padding(top = 4.dp)
                     )
                 }
@@ -109,7 +107,7 @@ fun GamingSetupScreen(
             // 1. Default Dialer Role Card
             item {
                 LiquidGlassCard(
-                    shape = RoundedCornerShape(26.dp),
+                    shape = RoundedCornerShape(28.dp),
                     contentPadding = PaddingValues(18.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -121,12 +119,12 @@ fun GamingSetupScreen(
                         ) {
                             GlassStatusBadge(
                                 text = if (status.isDefaultDialer) "ROLE_DIALER ACTIVE" else "ACTION REQUIRED",
-                                dotColor = if (status.isDefaultDialer) MintEmerald else AmberGold
+                                dotColor = if (status.isDefaultDialer) RealmeGreen else RealmeAmber
                             )
                             Icon(
                                 imageVector = Icons.Filled.PhoneAndroid,
                                 contentDescription = null,
-                                tint = IceCyan
+                                tint = RealmeBlue
                             )
                         }
                         Text(
@@ -136,22 +134,18 @@ fun GamingSetupScreen(
                                 stringResource(R.string.default_dialer_inactive)
                             },
                             style = MaterialTheme.typography.titleLarge,
-                            color = TextPrimary
+                            color = InkPrimary
                         )
                         Text(
                             text = "Android binds NEXA's InCallService only when NEXA Call UI holds the Default Phone app role (RoleManager.ROLE_DIALER).",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TextSecondary
+                            color = InkSecondary
                         )
                         Button(
                             onClick = onRequestDefaultDialer,
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (status.isDefaultDialer) Color(0x28FFFFFF) else MintEmeraldGlass,
-                                contentColor = TextPrimary
-                            ),
-                            border = BorderStroke(
-                                1.dp,
-                                if (status.isDefaultDialer) GlassBorderSubtle else MintEmerald.copy(alpha = 0.75f)
+                                containerColor = if (status.isDefaultDialer) Color(0xFFE2E8F0) else RealmeGreen,
+                                contentColor = if (status.isDefaultDialer) InkPrimary else Color.White
                             ),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -172,7 +166,7 @@ fun GamingSetupScreen(
             // 2. Gaming Call Behavior Card
             item {
                 LiquidGlassCard(
-                    shape = RoundedCornerShape(26.dp),
+                    shape = RoundedCornerShape(28.dp),
                     contentPadding = PaddingValues(18.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -184,12 +178,12 @@ fun GamingSetupScreen(
                             Icon(
                                 imageVector = Icons.Filled.SportsEsports,
                                 contentDescription = null,
-                                tint = IceCyan
+                                tint = RealmeBlue
                             )
                             Text(
                                 text = "BGMI & Free Fire Call Behavior",
                                 style = MaterialTheme.typography.titleLarge,
-                                color = TextPrimary
+                                color = InkPrimary
                             )
                         }
                         SettingSwitchRow(
@@ -199,7 +193,7 @@ fun GamingSetupScreen(
                             onCheckedChange = onToggleKeepGameInForeground,
                             testTag = "switch_keep_game_foreground"
                         )
-                        HorizontalDivider(color = GlassBorderSubtle)
+                        HorizontalDivider(color = LightGlassSubtleDivider)
                         SettingSwitchRow(
                             title = "Floating Glass incoming card",
                             subtitle = "Show compact top overlay when Display over other apps is granted (falls back to CallStyle heads-up notification).",
@@ -207,7 +201,7 @@ fun GamingSetupScreen(
                             onCheckedChange = onToggleFloatingIncomingOverlay,
                             testTag = "switch_floating_incoming"
                         )
-                        HorizontalDivider(color = GlassBorderSubtle)
+                        HorizontalDivider(color = LightGlassSubtleDivider)
                         SettingSwitchRow(
                             title = "Floating Return-to-Call pill",
                             subtitle = "Draggable glass pill during active calls with live timer, Mute, End, and tap-to-open call UI.",
@@ -215,7 +209,7 @@ fun GamingSetupScreen(
                             onCheckedChange = onToggleFloatingReturnPill,
                             testTag = "switch_floating_pill"
                         )
-                        HorizontalDivider(color = GlassBorderSubtle)
+                        HorizontalDivider(color = LightGlassSubtleDivider)
                         SettingSwitchRow(
                             title = "Dialpad tactile feedback",
                             subtitle = "Subtle vibration when tapping keypad digits.",
@@ -230,7 +224,7 @@ fun GamingSetupScreen(
             // 3. Permissions & System Capabilities Checklist
             item {
                 LiquidGlassCard(
-                    shape = RoundedCornerShape(26.dp),
+                    shape = RoundedCornerShape(28.dp),
                     contentPadding = PaddingValues(18.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -242,12 +236,12 @@ fun GamingSetupScreen(
                             Icon(
                                 imageVector = Icons.Filled.Security,
                                 contentDescription = null,
-                                tint = MintEmerald
+                                tint = RealmeGreen
                             )
                             Text(
                                 text = "Permissions & System Readiness",
                                 style = MaterialTheme.typography.titleLarge,
-                                color = TextPrimary
+                                color = InkPrimary
                             )
                         }
 
@@ -284,7 +278,7 @@ fun GamingSetupScreen(
                             onAction = onRequestFullScreenIntentSettings
                         )
 
-                        HorizontalDivider(color = GlassBorderSubtle)
+                        HorizontalDivider(color = LightGlassSubtleDivider)
 
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -295,7 +289,7 @@ fun GamingSetupScreen(
                                 Text(
                                     text = "Optional Shizuku Helper",
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = TextPrimary
+                                    color = InkPrimary
                                 )
                                 Text(
                                     text = if (status.isShizukuInstalled) {
@@ -304,7 +298,7 @@ fun GamingSetupScreen(
                                         "Not installed. NEXA does NOT require Shizuku, root, or Accessibility Service."
                                     },
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = TextMuted
+                                    color = InkMuted
                                 )
                             }
                         }
@@ -315,7 +309,7 @@ fun GamingSetupScreen(
             // 4. Xiaomi HyperOS 1 & Redmi 12C Setup Guide
             item {
                 LiquidGlassCard(
-                    shape = RoundedCornerShape(26.dp),
+                    shape = RoundedCornerShape(28.dp),
                     contentPadding = PaddingValues(18.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -327,19 +321,19 @@ fun GamingSetupScreen(
                             Icon(
                                 imageVector = Icons.Filled.Tune,
                                 contentDescription = null,
-                                tint = IceCyan
+                                tint = RealmeBlue
                             )
                             Text(
                                 text = stringResource(R.string.hyperos_guide_title),
                                 style = MaterialTheme.typography.titleLarge,
-                                color = TextPrimary
+                                color = InkPrimary
                             )
                         }
 
                         Text(
                             text = "HyperOS 1 (1.0.13.0.UCVINXM) on Redmi 12C applies aggressive background limits. Complete these manual steps once for reliable gaming calls:",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TextSecondary
+                            color = InkSecondary
                         )
 
                         HyperOsGuideStep(
@@ -369,17 +363,17 @@ fun GamingSetupScreen(
                         ) {
                             OutlinedButton(
                                 onClick = onOpenAppInfoSettings,
-                                border = BorderStroke(1.dp, GlassBorderSubtle),
+                                border = BorderStroke(1.dp, LightGlassBorderBottom),
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Text("Open App Info", color = TextPrimary)
+                                Text("Open App Info", color = InkPrimary)
                             }
                             OutlinedButton(
                                 onClick = onOpenBatterySettings,
-                                border = BorderStroke(1.dp, GlassBorderSubtle),
+                                border = BorderStroke(1.dp, LightGlassBorderBottom),
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Text("Battery Settings", color = TextPrimary)
+                                Text("Battery Settings", color = InkPrimary)
                             }
                         }
                     }
@@ -408,22 +402,23 @@ private fun SettingSwitchRow(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                color = TextPrimary
+                color = InkPrimary
             )
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
+                color = InkSecondary
             )
         }
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = TextPrimary,
-                checkedTrackColor = MintEmerald.copy(alpha = 0.65f),
-                uncheckedThumbColor = TextSecondary,
-                uncheckedTrackColor = Color(0x28FFFFFF)
+                checkedThumbColor = Color.White,
+                checkedTrackColor = RealmeGreen,
+                uncheckedThumbColor = Color.White,
+                uncheckedTrackColor = Color(0xFFCBD5E1),
+                uncheckedBorderColor = Color.Transparent
             ),
             modifier = Modifier.testTag(testTag)
         )
@@ -446,28 +441,28 @@ private fun PermissionStatusRow(
         Icon(
             imageVector = if (granted) Icons.Filled.CheckCircle else Icons.Filled.WarningAmber,
             contentDescription = null,
-            tint = if (granted) MintEmerald else AmberGold,
+            tint = if (granted) RealmeGreen else RealmeAmber,
             modifier = Modifier.size(22.dp)
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                color = TextPrimary
+                color = InkPrimary
             )
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
+                color = InkSecondary
             )
         }
         if (!granted) {
             OutlinedButton(
                 onClick = onAction,
-                border = BorderStroke(1.dp, IceCyan.copy(alpha = 0.6f)),
+                border = BorderStroke(1.dp, RealmeBlue.copy(alpha = 0.5f)),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
             ) {
-                Text(actionLabel, color = IceCyan)
+                Text(actionLabel, color = RealmeBlue)
             }
         }
     }
@@ -484,9 +479,9 @@ private fun HyperOsGuideStep(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(Color(0x14FFFFFF))
-            .border(1.dp, GlassBorderSubtle, RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(20.dp))
+            .background(Color(0x99FFFFFF))
+            .border(1.dp, LightGlassBorderBottom, RoundedCornerShape(20.dp))
             .padding(12.dp)
     ) {
         Box(
@@ -494,12 +489,12 @@ private fun HyperOsGuideStep(
             modifier = Modifier
                 .size(36.dp)
                 .clip(CircleShape)
-                .background(Color(0x2438BDF8))
+                .background(RealmeBlueSoft)
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = IceCyan,
+                tint = RealmeBlue,
                 modifier = Modifier.size(18.dp)
             )
         }
@@ -507,12 +502,12 @@ private fun HyperOsGuideStep(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                color = TextPrimary
+                color = InkPrimary
             )
             Text(
                 text = body,
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
+                color = InkSecondary
             )
         }
     }

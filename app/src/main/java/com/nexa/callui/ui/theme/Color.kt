@@ -2,25 +2,39 @@ package com.nexa.callui.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val ObsidianVoid = Color(0xFF060913)
-val ObsidianSurface = Color(0xFF0C1324)
-val ObsidianElevated = Color(0xFF131D34)
+// realme UI 7 Light Glass Canvas & Surfaces
+val PearlMistBg = Color(0xFFF3F6FC)
+val GlacialSurface = Color(0xFFF9FBFF)
+val SoftFrostSurface = Color(0xFFEBF1FA)
 
-val GlassFillTop = Color(0x28FFFFFF)
-val GlassFillBottom = Color(0x0DFFFFFF)
-val GlassBorderLight = Color(0x66FFFFFF)
-val GlassBorderSubtle = Color(0x1EFFFFFF)
+val LightGlassFillTop = Color(0xD9FFFFFF)
+val LightGlassFillBottom = Color(0xA6F4F8FF)
+val LightGlassDockTop = Color(0xE6FFFFFF)
+val LightGlassDockBottom = Color(0xBDF2F6FD)
 
-val IceCyan = Color(0xFF38BDF8)
-val IceCyanGlow = Color(0x3338BDF8)
-val MintEmerald = Color(0xFF22C55E)
-val MintEmeraldGlass = Color(0x4722C55E)
-val MintEmeraldBorder = Color(0x994ADE80)
-val CrimsonRose = Color(0xFFEF4444)
-val CrimsonRoseGlass = Color(0x47EF4444)
-val CrimsonRoseBorder = Color(0x99F87171)
-val AmberGold = Color(0xFFF59E0B)
+val LightGlassBorderTop = Color(0xFFFFFFFF)
+val LightGlassBorderBottom = Color(0x70CBD5E1)
+val LightGlassSubtleDivider = Color(0x3394A3B8)
+val LightGlassShadow = Color(0x161E293B)
 
-val TextPrimary = Color(0xFFF8FAFC)
-val TextSecondary = Color(0xFFB6C2D9)
-val TextMuted = Color(0xFF7B8AA8)
+// realme UI 7 Accents
+val RealmeBlue = Color(0xFF1D6FE8)
+val RealmeBlueSoft = Color(0x221D6FE8)
+val RealmeSky = Color(0xFF0EA5E9)
+
+val RealmeGreen = Color(0xFF16A34A)
+val RealmeGreenVibrant = Color(0xFF22C55E)
+val RealmeGreenGlass = Color(0x2616A34A)
+val RealmeGreenBorder = Color(0x7022C55E)
+
+val RealmeRed = Color(0xFFEF4444)
+val RealmeRedDeep = Color(0xFFDC2626)
+val RealmeRedGlass = Color(0x24EF4444)
+val RealmeRedBorder = Color(0x70EF4444)
+
+val RealmeAmber = Color(0xFFD97706)
+
+// Typography Inks
+val InkPrimary = Color(0xFF0F172A)
+val InkSecondary = Color(0xFF475569)
+val InkMuted = Color(0xFF94A3B8)

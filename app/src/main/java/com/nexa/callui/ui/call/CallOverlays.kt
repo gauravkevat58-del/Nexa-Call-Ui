@@ -41,11 +41,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -53,26 +55,23 @@ import com.nexa.callui.R
 import com.nexa.callui.telecom.CallController
 import com.nexa.callui.telecom.NexaCallState
 import com.nexa.callui.telecom.formatCallDuration
-import com.nexa.callui.ui.components.AcceptGlassButton
 import com.nexa.callui.ui.components.CallerGlassAvatar
 import com.nexa.callui.ui.components.GlassStatusBadge
 import com.nexa.callui.ui.components.LiquidGlassCard
-import com.nexa.callui.ui.components.RejectGlassButton
-import com.nexa.callui.ui.theme.CrimsonRose
-import com.nexa.callui.ui.theme.CrimsonRoseBorder
-import com.nexa.callui.ui.theme.CrimsonRoseGlass
-import com.nexa.callui.ui.theme.GlassBorderLight
-import com.nexa.callui.ui.theme.GlassFillBottom
-import com.nexa.callui.ui.theme.GlassFillTop
-import com.nexa.callui.ui.theme.IceCyan
-import com.nexa.callui.ui.theme.MintEmerald
-import com.nexa.callui.ui.theme.ObsidianSurface
-import com.nexa.callui.ui.theme.TextPrimary
-import com.nexa.callui.ui.theme.TextSecondary
+import com.nexa.callui.ui.theme.InkPrimary
+import com.nexa.callui.ui.theme.InkSecondary
+import com.nexa.callui.ui.theme.LightGlassBorderBottom
+import com.nexa.callui.ui.theme.LightGlassShadow
+import com.nexa.callui.ui.theme.RealmeBlue
+import com.nexa.callui.ui.theme.RealmeBlueSoft
+import com.nexa.callui.ui.theme.RealmeGreen
+import com.nexa.callui.ui.theme.RealmeGreenVibrant
+import com.nexa.callui.ui.theme.RealmeRed
+import com.nexa.callui.ui.theme.RealmeRedDeep
 import kotlinx.coroutines.delay
 
 /**
- * Compact floating Liquid Glass incoming call card shown over games when permitted.
+ * Compact floating realme UI 7 Light Glass incoming call card shown over games when permitted.
  * Answering keeps the underlying game in the foreground without launching an Activity.
  */
 @Composable
@@ -90,8 +89,10 @@ fun CompactIncomingGlassOverlay(
         exit = fadeOut()
     ) {
         LiquidGlassCard(
-            shape = RoundedCornerShape(28.dp),
-            elevatedDarkFill = ObsidianSurface.copy(alpha = 0.86f),
+            shape = RoundedCornerShape(30.dp),
+            tintTop = Color(0xF0FFFFFF),
+            tintBottom = Color(0xDCF2F6FD),
+            elevation = 16.dp,
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
             modifier = Modifier
                 .fillMaxWidth()
@@ -105,24 +106,20 @@ fun CompactIncomingGlassOverlay(
                     CallerGlassAvatar(
                         displayName = current.displayName,
                         photoUri = current.photoUri,
-                        size = 48.dp,
+                        size = 50.dp,
                         isRinging = true
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            GlassStatusBadge(
-                                text = stringResource(R.string.status_incoming_call),
-                                dotColor = MintEmerald
-                            )
-                        }
+                        GlassStatusBadge(
+                            text = stringResource(R.string.status_incoming_call),
+                            dotColor = RealmeGreen
+                        )
                         Text(
                             text = current.displayName,
                             style = MaterialTheme.typography.titleMedium,
-                            color = TextPrimary,
+                            fontWeight = FontWeight.SemiBold,
+                            color = InkPrimary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(top = 4.dp)
@@ -130,7 +127,7 @@ fun CompactIncomingGlassOverlay(
                         Text(
                             text = current.phoneNumber,
                             style = MaterialTheme.typography.labelSmall,
-                            color = TextSecondary,
+                            color = InkSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -139,12 +136,15 @@ fun CompactIncomingGlassOverlay(
                         onClick = onExpand,
                         modifier = Modifier
                             .size(48.dp)
+                            .clip(CircleShape)
+                            .background(Color(0x99FFFFFF))
                             .testTag("overlay_expand_button")
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.OpenInFull,
                             contentDescription = "Open full call screen",
-                            tint = TextSecondary
+                            tint = InkSecondary,
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 }
@@ -160,23 +160,24 @@ fun CompactIncomingGlassOverlay(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(50))
-                            .background(CrimsonRoseGlass)
-                            .border(1.dp, CrimsonRoseBorder, RoundedCornerShape(50))
+                            .background(
+                                Brush.verticalGradient(listOf(RealmeRed, RealmeRedDeep))
+                            )
                             .clickable(onClick = onReject)
-                            .padding(vertical = 10.dp)
+                            .padding(vertical = 11.dp)
                             .testTag("overlay_reject_button")
                     ) {
                         Icon(
                             imageVector = Icons.Filled.CallEnd,
                             contentDescription = stringResource(R.string.action_decline),
-                            tint = Color(0xFFFEE2E2),
+                            tint = Color.White,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.action_decline),
                             style = MaterialTheme.typography.labelLarge,
-                            color = Color(0xFFFEE2E2)
+                            color = Color.White
                         )
                     }
 
@@ -186,23 +187,24 @@ fun CompactIncomingGlassOverlay(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(50))
-                            .background(Color(0x4D22C55E))
-                            .border(1.dp, Color(0x994ADE80), RoundedCornerShape(50))
+                            .background(
+                                Brush.verticalGradient(listOf(RealmeGreenVibrant, RealmeGreen))
+                            )
                             .clickable(onClick = onAccept)
-                            .padding(vertical = 10.dp)
+                            .padding(vertical = 11.dp)
                             .testTag("overlay_accept_button")
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Call,
                             contentDescription = stringResource(R.string.action_answer),
-                            tint = Color(0xFFDCFCE7),
+                            tint = Color.White,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.action_answer),
                             style = MaterialTheme.typography.labelLarge,
-                            color = Color(0xFFDCFCE7)
+                            color = Color.White
                         )
                     }
                 }
@@ -212,7 +214,7 @@ fun CompactIncomingGlassOverlay(
 }
 
 /**
- * Small draggable translucent Liquid Glass pill shown during active calls while gaming.
+ * Small draggable frosted Light Glass pill shown during active calls while gaming.
  * Tapping the pill opens the full Ongoing Call UI ("Return to Call").
  */
 @Composable
@@ -247,12 +249,19 @@ fun FloatingReturnToCallPill(
         shape = RoundedCornerShape(50),
         border = BorderStroke(
             1.dp,
-            Brush.linearGradient(listOf(GlassBorderLight, IceCyan.copy(alpha = 0.45f)))
+            Brush.linearGradient(listOf(Color.White, LightGlassBorderBottom))
         ),
         modifier = Modifier
+            .shadow(
+                elevation = 12.dp,
+                shape = RoundedCornerShape(50),
+                ambientColor = LightGlassShadow,
+                spotColor = LightGlassShadow
+            )
             .clip(RoundedCornerShape(50))
-            .background(ObsidianSurface.copy(alpha = 0.84f))
-            .background(Brush.verticalGradient(listOf(GlassFillTop, GlassFillBottom)))
+            .background(
+                Brush.verticalGradient(listOf(Color(0xF2FFFFFF), Color(0xDCF1F5F9)))
+            )
             .pointerInput(Unit) {
                 detectDragGestures { change, dragAmount ->
                     change.consume()
@@ -279,18 +288,19 @@ fun FloatingReturnToCallPill(
                     modifier = Modifier
                         .size(8.dp)
                         .clip(CircleShape)
-                        .background(if (current.state == NexaCallState.HOLDING) IceCyan else MintEmerald)
+                        .background(if (current.state == NexaCallState.HOLDING) RealmeBlue else RealmeGreen)
                 )
                 Column {
                     Text(
                         text = statusText,
                         style = MaterialTheme.typography.labelSmall,
-                        color = TextPrimary
+                        color = InkPrimary
                     )
                     Text(
                         text = stringResource(R.string.action_return_to_call),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = IceCyan,
+                        fontWeight = FontWeight.SemiBold,
+                        color = RealmeBlue,
                         maxLines = 1
                     )
                 }
@@ -301,7 +311,12 @@ fun FloatingReturnToCallPill(
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .background(if (current.isMuted) IceCyan.copy(alpha = 0.25f) else Color(0x1EFFFFFF))
+                    .background(if (current.isMuted) RealmeBlueSoft else Color(0x99E2E8F0))
+                    .border(
+                        1.dp,
+                        if (current.isMuted) RealmeBlue.copy(alpha = 0.4f) else Color.White,
+                        CircleShape
+                    )
                     .testTag("pill_mute_button")
             ) {
                 Icon(
@@ -311,7 +326,7 @@ fun FloatingReturnToCallPill(
                     } else {
                         stringResource(R.string.action_mute)
                     },
-                    tint = if (current.isMuted) IceCyan else TextPrimary,
+                    tint = if (current.isMuted) RealmeBlue else InkPrimary,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -321,13 +336,13 @@ fun FloatingReturnToCallPill(
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .background(CrimsonRoseGlass)
+                    .background(Brush.verticalGradient(listOf(RealmeRed, RealmeRedDeep)))
                     .testTag("pill_end_button")
             ) {
                 Icon(
                     imageVector = Icons.Filled.CallEnd,
                     contentDescription = stringResource(R.string.action_end_call),
-                    tint = Color(0xFFFEE2E2),
+                    tint = Color.White,
                     modifier = Modifier.size(18.dp)
                 )
             }

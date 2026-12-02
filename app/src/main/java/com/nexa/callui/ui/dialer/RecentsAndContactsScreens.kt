@@ -53,15 +53,15 @@ import com.nexa.callui.data.RecentCallType
 import com.nexa.callui.telecom.formatCallDuration
 import com.nexa.callui.ui.components.CallerGlassAvatar
 import com.nexa.callui.ui.components.LiquidGlassCard
-import com.nexa.callui.ui.theme.CrimsonRose
-import com.nexa.callui.ui.theme.GlassBorderSubtle
-import com.nexa.callui.ui.theme.IceCyan
+import com.nexa.callui.ui.theme.InkMuted
+import com.nexa.callui.ui.theme.InkPrimary
+import com.nexa.callui.ui.theme.InkSecondary
 import com.nexa.callui.ui.theme.JetBrainsMonoFamily
-import com.nexa.callui.ui.theme.MintEmerald
-import com.nexa.callui.ui.theme.MintEmeraldGlass
-import com.nexa.callui.ui.theme.TextMuted
-import com.nexa.callui.ui.theme.TextPrimary
-import com.nexa.callui.ui.theme.TextSecondary
+import com.nexa.callui.ui.theme.LightGlassBorderBottom
+import com.nexa.callui.ui.theme.RealmeBlue
+import com.nexa.callui.ui.theme.RealmeBlueSoft
+import com.nexa.callui.ui.theme.RealmeGreen
+import com.nexa.callui.ui.theme.RealmeRed
 
 @Composable
 fun RecentsScreen(
@@ -81,7 +81,7 @@ fun RecentsScreen(
             Text(
                 text = "Recent Calls",
                 style = MaterialTheme.typography.headlineMedium,
-                color = TextPrimary,
+                color = InkPrimary,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
             )
 
@@ -110,11 +110,11 @@ fun RecentsScreen(
                 ) {
                     items(recentCalls, key = { it.id }) { entry ->
                         val (icon, tint, label) = when (entry.type) {
-                            RecentCallType.INCOMING -> Triple(Icons.AutoMirrored.Filled.CallReceived, MintEmerald, "Incoming")
-                            RecentCallType.OUTGOING -> Triple(Icons.AutoMirrored.Filled.CallMade, IceCyan, "Outgoing")
-                            RecentCallType.MISSED -> Triple(Icons.AutoMirrored.Filled.CallMissed, CrimsonRose, "Missed")
-                            RecentCallType.REJECTED -> Triple(Icons.AutoMirrored.Filled.CallMissed, CrimsonRose, "Declined")
-                            RecentCallType.OTHER -> Triple(Icons.Filled.Call, TextSecondary, "Call")
+                            RecentCallType.INCOMING -> Triple(Icons.AutoMirrored.Filled.CallReceived, RealmeGreen, "Incoming")
+                            RecentCallType.OUTGOING -> Triple(Icons.AutoMirrored.Filled.CallMade, RealmeBlue, "Outgoing")
+                            RecentCallType.MISSED -> Triple(Icons.AutoMirrored.Filled.CallMissed, RealmeRed, "Missed")
+                            RecentCallType.REJECTED -> Triple(Icons.AutoMirrored.Filled.CallMissed, RealmeRed, "Declined")
+                            RecentCallType.OTHER -> Triple(Icons.Filled.Call, InkSecondary, "Call")
                         }
                         val relativeTime = DateUtils.getRelativeTimeSpanString(
                             entry.timestampMillis,
@@ -128,7 +128,8 @@ fun RecentsScreen(
                         }
 
                         LiquidGlassCard(
-                            shape = RoundedCornerShape(22.dp),
+                            shape = RoundedCornerShape(24.dp),
+                            elevation = 6.dp,
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -143,8 +144,8 @@ fun RecentsScreen(
                                     modifier = Modifier
                                         .size(44.dp)
                                         .clip(CircleShape)
-                                        .background(tint.copy(alpha = 0.16f))
-                                        .border(1.dp, tint.copy(alpha = 0.45f), CircleShape)
+                                        .background(tint.copy(alpha = 0.12f))
+                                        .border(1.dp, tint.copy(alpha = 0.30f), CircleShape)
                                 ) {
                                     Icon(
                                         imageVector = icon,
@@ -158,14 +159,14 @@ fun RecentsScreen(
                                     Text(
                                         text = entry.cachedName ?: entry.number,
                                         style = MaterialTheme.typography.titleMedium,
-                                        color = if (entry.type == RecentCallType.MISSED) CrimsonRose else TextPrimary,
+                                        color = if (entry.type == RecentCallType.MISSED) RealmeRed else InkPrimary,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
                                         text = "$label • $relativeTime$durationText",
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = TextSecondary,
+                                        color = InkSecondary,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -177,7 +178,7 @@ fun RecentsScreen(
                                     Icon(
                                         imageVector = Icons.Filled.Call,
                                         contentDescription = "Call ${entry.cachedName ?: entry.number}",
-                                        tint = MintEmerald
+                                        tint = RealmeGreen
                                     )
                                 }
                             }
@@ -209,7 +210,7 @@ fun ContactsScreen(
             Text(
                 text = "Contacts",
                 style = MaterialTheme.typography.headlineMedium,
-                color = TextPrimary,
+                color = InkPrimary,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
             )
 
@@ -226,26 +227,26 @@ fun ContactsScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = onSearchChange,
-                    placeholder = { Text("Search contacts or numbers", color = TextMuted) },
+                    placeholder = { Text("Search contacts or numbers", color = InkMuted) },
                     leadingIcon = {
-                        Icon(Icons.Filled.Search, contentDescription = null, tint = TextSecondary)
+                        Icon(Icons.Filled.Search, contentDescription = null, tint = InkSecondary)
                     },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { onSearchChange("") }) {
-                                Icon(Icons.Filled.Close, contentDescription = "Clear search", tint = TextSecondary)
+                                Icon(Icons.Filled.Close, contentDescription = "Clear search", tint = InkSecondary)
                             }
                         }
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(22.dp),
+                    shape = RoundedCornerShape(24.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = IceCyan,
-                        unfocusedBorderColor = GlassBorderSubtle,
-                        focusedContainerColor = Color(0x18FFFFFF),
-                        unfocusedContainerColor = Color(0x12FFFFFF),
-                        focusedTextColor = TextPrimary,
-                        unfocusedTextColor = TextPrimary
+                        focusedBorderColor = RealmeBlue,
+                        unfocusedBorderColor = LightGlassBorderBottom,
+                        focusedContainerColor = Color(0xD9FFFFFF),
+                        unfocusedContainerColor = Color(0xB8FFFFFF),
+                        focusedTextColor = InkPrimary,
+                        unfocusedTextColor = InkPrimary
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -273,7 +274,8 @@ fun ContactsScreen(
                     ) {
                         items(contacts, key = { "${it.id}_${it.number}" }) { contact ->
                             LiquidGlassCard(
-                                shape = RoundedCornerShape(22.dp),
+                                shape = RoundedCornerShape(24.dp),
+                                elevation = 6.dp,
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -293,7 +295,7 @@ fun ContactsScreen(
                                         Text(
                                             text = contact.name,
                                             style = MaterialTheme.typography.titleMedium,
-                                            color = TextPrimary,
+                                            color = InkPrimary,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
@@ -301,7 +303,7 @@ fun ContactsScreen(
                                             text = contact.number,
                                             style = MaterialTheme.typography.labelSmall,
                                             fontFamily = JetBrainsMonoFamily,
-                                            color = TextSecondary,
+                                            color = InkSecondary,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
@@ -313,7 +315,7 @@ fun ContactsScreen(
                                         Icon(
                                             imageVector = Icons.Filled.Call,
                                             contentDescription = "Call ${contact.name}",
-                                            tint = MintEmerald
+                                            tint = RealmeGreen
                                         )
                                     }
                                 }
@@ -336,7 +338,7 @@ private fun PermissionEmptyStateCard(
     testTag: String
 ) {
     LiquidGlassCard(
-        shape = RoundedCornerShape(26.dp),
+        shape = RoundedCornerShape(28.dp),
         contentPadding = PaddingValues(22.dp),
         modifier = Modifier
             .fillMaxWidth()
@@ -352,35 +354,35 @@ private fun PermissionEmptyStateCard(
                 modifier = Modifier
                     .size(56.dp)
                     .clip(CircleShape)
-                    .background(Color(0x2238BDF8))
-                    .border(1.dp, IceCyan.copy(alpha = 0.45f), CircleShape)
+                    .background(RealmeBlueSoft)
+                    .border(1.dp, RealmeBlue.copy(alpha = 0.25f), CircleShape)
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = IceCyan,
+                    tint = RealmeBlue,
                     modifier = Modifier.size(28.dp)
                 )
             }
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
-                color = TextPrimary
+                color = InkPrimary
             )
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
+                color = InkSecondary
             )
             if (buttonLabel != null) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Button(
                     onClick = onAction,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MintEmeraldGlass,
-                        contentColor = TextPrimary
+                        containerColor = RealmeGreen,
+                        contentColor = Color.White
                     ),
-                    border = BorderStroke(1.dp, MintEmerald.copy(alpha = 0.7f)),
+                    border = BorderStroke(1.dp, RealmeGreen.copy(alpha = 0.8f)),
                     modifier = Modifier.testTag(testTag)
                 ) {
                     Text(buttonLabel)
