@@ -30,10 +30,28 @@ jobs:
           packages: platform-tools platforms;android-36.1 build-tools;36.0.0
 
       - name: Grant Gradle Wrapper execute permission
-        run: chmod +x gradlew || true
+        run: chmod +x gradlew
 
       - name: Run unit and Robolectric tests
         run: ./gradlew :app:testDebugUnitTest --no-daemon
+
+      - name: Prepare debug keystore
+        run: |
+          if [ ! -f debug.keystore ]; then
+            if [ -f debug.keystore.base64 ]; then
+              base64 --decode debug.keystore.base64 > debug.keystore
+            else
+              keytool -genkeypair -v \
+                -keystore debug.keystore \
+                -storepass android \
+                -alias androiddebugkey \
+                -keypass android \
+                -keyalg RSA \
+                -keysize 2048 \
+                -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
+          fi
 
       - name: Build Debug APK
         run: ./gradlew :app:assembleDebug --no-daemon
