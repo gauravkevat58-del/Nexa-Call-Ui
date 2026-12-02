@@ -1,0 +1,6 @@
+{
+  "name": "NEXA Call UI",
+  "description": "Native Android Default Dialer with a lightweight Liquid Glass interface and uninterrupted gaming call handling for Android 14 and Xiaomi HyperOS 1.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

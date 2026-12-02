@@ -1,0 +1,46 @@
+<resources>
+    <string name="app_name">NEXA Call UI</string>
+    <string name="dialer_activity_label">NEXA Dialer</string>
+    <string name="incall_activity_label">NEXA Call</string>
+
+    <!-- Notification Channels -->
+    <string name="channel_incoming_call_name">Incoming Calls</string>
+    <string name="channel_incoming_call_desc">Heads-up and lock screen alerts for incoming phone calls</string>
+    <string name="channel_ongoing_call_name">Ongoing Calls</string>
+    <string name="channel_ongoing_call_desc">Compact active call status with Return to Call, Mute, and End controls</string>
+
+    <!-- Call Actions & Status -->
+    <string name="action_answer">Answer</string>
+    <string name="action_decline">Decline</string>
+    <string name="action_end_call">End Call</string>
+    <string name="action_return_to_call">Return to Call</string>
+    <string name="action_mute">Mute</string>
+    <string name="action_unmute">Unmute</string>
+    <string name="action_speaker">Speaker</string>
+    <string name="action_keypad">Keypad</string>
+    <string name="action_hold">Hold</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_back_to_game">Minimize</string>
+
+    <string name="status_incoming_call">Incoming call</string>
+    <string name="status_dialing">Dialing…</string>
+    <string name="status_ringing">Ringing…</string>
+    <string name="status_connecting">Connecting…</string>
+    <string name="status_active">Active call</string>
+    <string name="status_on_hold">On hold</string>
+    <string name="status_disconnecting">Disconnecting…</string>
+    <string name="status_ended">Call ended</string>
+    <string name="unknown_caller">Unknown Caller</string>
+
+    <!-- Navigation -->
+    <string name="nav_keypad">Keypad</string>
+    <string name="nav_recents">Recents</string>
+    <string name="nav_contacts">Contacts</string>
+    <string name="nav_gaming_setup">Gaming &amp; Setup</string>
+
+    <!-- Setup & Role -->
+    <string name="default_dialer_active">NEXA Call UI is your Default Dialer</string>
+    <string name="default_dialer_inactive">Default Dialer role required for call UI</string>
+    <string name="set_default_dialer">Set as Default Dialer</string>
+    <string name="hyperos_guide_title">Redmi 12C &amp; HyperOS 1 Setup Guide</string>
+</resources>
